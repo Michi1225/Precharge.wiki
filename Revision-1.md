@@ -85,7 +85,9 @@ then **add theoretical delay**. The Tests are performed **after removing the deg
   - K<sub>P</sub> = 0.01
   - K<sub>I</sub> = 1
 
-![Precharge Tracking](./Graphics/Tracking.png)
+
+<img width="1334" height="902" alt="Tracking" src="https://github.com/user-attachments/assets/c36c9d2b-fa9f-40e8-bfe7-adcdaf95af4d" />
+
 
 ### Observations
 
@@ -134,8 +136,13 @@ Same setup as used for **Precharge Tracking**.
 ### Setup
 A large resistive load (~1Ω) was connected at the output terminal. Then, the bypass FETs are closed and current starts flowing. The temperature is measured using a FLIR camera. No cooler is used.
 
+| Continuous Bypass 10A | 5s Bypass 20A |
+|----------|----------|
+| ![Continuous Bypass 10A](https://github.com/user-attachments/assets/0289b08f-a63c-4897-a293-6e67b504889e) | ![5s Bypass 20A](https://github.com/user-attachments/assets/7ca6626f-5266-4394-aa17-30c13c62142c) |
+
+
 ### Results
-At a continuous current of  15A, the temperature settles at ~65°C. At 20A, the temperature quickly rises above 100°C. So, for continuous bypass at >20A, a cooler is needed.
+At a continuous current of  10A, the temperature settles at ~55°C. At 20A, the temperature quickly rises above 100°C. So, for continuous bypass at >20A, a cooler is needed.
 
 ---
 ## Isolation Test
