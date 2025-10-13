@@ -1,3 +1,10 @@
+# Design
+
+# Precharge
+to charge the output capacitance, a current controlled Buck converter is used.
+
+
+
 # Overcurrent (OC) Protection and System Evaluation
 
 ## OC Threshold
