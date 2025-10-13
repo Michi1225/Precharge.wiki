@@ -1,7 +1,25 @@
 # Design
 
-# Precharge
-to charge the output capacitance, a current controlled Buck converter is used.
+## Precharge
+The purpose of the Precharge module is to charge an output capacitance (e.g. DC-Link capacitor) up to the bus voltage while limiting current draw. To achieve this, a current controlled Buck converter is implemented. The following design parameters were defined:
+-  Nominal DC voltage: V<sub>DC</sub> = 48V
+-  Maximum Precharge Current: I<sub>PC</sub> = 5A
+-  Maximum Bypass Current: I<sub>BP</sub> = 30A
+-  Switching Frequency: f<sub>s</sub> = 1MHz
+### Inductor
+To minimize inductor size, the Buck converter should operate in continuous conduction mode (CCM). to acieve this, the following condition has to be met:
+
+$$
+\Delta i_{\text{pp,max}} = 2\cdot I_{PC} = 10A
+$$
+
+$$
+\Delta i_{pp} = \max_{D}\left(\dfrac{DT_\text{s}(V_{in}-V_{out})}{L}\right) =  \max_{D}\left(\dfrac{D(1-D)}{f_\text{s}L}V_{in}\right) = \dfrac{0.5(1-0.5)}{f_sL}V_{in}
+$$
+
+$$
+\iff L_{\text{min}} = \dfrac{0.25}{f_\text{s}\Delta i_{\text{pp,max}}}V_{in} = 1.2\mu H
+$$
 
 
 
