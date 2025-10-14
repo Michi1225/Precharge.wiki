@@ -1,13 +1,13 @@
 # Design
 
 ## Precharge
-The purpose of the Precharge module is to charge an output capacitance (e.g. DC-Link capacitor) up to the bus voltage while limiting current draw. To achieve this, a current controlled Buck converter is implemented. The following design parameters were defined:
+The purpose of the Precharge module is to charge an output capacitance (e.g. DC-Link capacitor) up to the bus voltage while limiting current draw. To achieve this, a **current controlled Buck converter** is implemented. The following design parameters were defined:
 -  Nominal DC voltage: V<sub>DC</sub> = 48V
 -  Maximum Precharge Current: I<sub>PC</sub> = 5A
 -  Maximum Bypass Current: I<sub>BP</sub> = 30A
 -  Switching Frequency: f<sub>s</sub> = 1MHz
 ### Inductor
-To minimize inductor size, the Buck converter should operate in continuous conduction mode (CCM). to acieve this, the following condition has to be met:
+To minimize inductor size, the Buck converter should operate in **Continuous Conduction Mode (CCM)**. To achieve this, the following condition has to be met:
 
 $$
 \Delta i_{\text{pp,max}} = 2\cdot I_{PC} = 10A
@@ -21,9 +21,44 @@ $$
 \iff L_{\text{min}} = \dfrac{0.25}{f_\text{s}\Delta i_{\text{pp,max}}}V_{in} = 1.2\mu H
 $$
 
+A 2.2μH coil was used ([74439324022](https://www.we-online.com/components/products/datasheet/74439324022.pdf?srsltid=AfmBOopu9dpYInbgitDAxGzem45oWsTCEGY7fX9r436iU5Aej6WE8H7A)). Its saturation current is I<sub>SAT,30%</sub> = 4.8A.
 
+### Power Switches
+For the Bucks rectifier, a Schottky diode with the following parameters was used ([MBR15200S](https://www.smc-diodes.com/propdf/MBR15200S%20N1338%20REV.B.pdf)):
+| Parameter | Symbol | Value |
+| --------- | ------ | ----- |
+| DC Blocking Voltage | V<sub>R</sub> | 200V |
+| Average Forward Current | I<sub>F(AV)</sub> | 15A |
+| Peak Forward Current | I<sub>FSM</sub> | 250A |
 
-# Overcurrent (OC) Protection and System Evaluation
+For the Bucks High side switch, who back-to-back GaN-HEMTs were used, to enable reverse blocking. The HEMT used is the [EPC2304](https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2304_datasheet.pdf)
+| Parameter | Symbol | Value |
+| --------- | ------ | ----- |
+| DC Blocking Voltage | V<sub>DS</sub> | 200V |
+| Repetitive Peak Voltage | V<sub>DS,PK</sub> | 240V |
+| Average Forward Current | I<sub>D</sub> | 133A |
+| Peak Forward Current | I<sub>D,PK</sub> | 260A |
+
+### Overcurrent Protection (OCP) 
+
+The design of the OCP focuses on protecting the Power Transistors from permanent damage due to an over current condition. According to EPCs [Reliability Test Report](https://epc-co.com/epc/portals/0/epc/documents/product-training/Reliability%20Report%20Phase%2011.pdf), all tested devices have short circuit withstand times of **>5µs**.
+> **Note:** Even though the EPC2304 was not tested, a minimum short circuit withstand time of 5µs is assumed.
+
+The maximum delay between the over current condition occurring and the Transistors turning off has to be  t<sub>pd</sub> < 5µs. The Delay consists of:
+| Component | Bandwidth / Spec | Delay (t<sub>pd</sub>) |
+|------------|------------------|------------|
+| Current Sensor | 1 MHz | 0.8 µs (5τ) |
+| Differential Amplifier | GBW = 1 MHz | 0.8 µs |
+| Non-Inverting Amplifier | BW = 10 MHz | 80 ns |
+| Comparator | With deglitch capacitor | 1 µs |
+| D-FF | CLK → Q | 7 ns |
+| 2× OR-Gate | — | 12 ns |
+| Programmable Gate | — | 6 ns |
+| Gate Driver | — | 45 ns |
+
+With this, the theoretic propagation delay should be t<sub>pd, max</sub> < 3µs.
+
+# OCP Evaluation
 
 ## OC Threshold
 
@@ -34,58 +69,11 @@ However, the threshold is **certainly above 12.5 A**.
 
 ## OC Propagation Delay (OC PC Delay)
 
-### Required Maximum Delay @ 50 VDC
-
-- I<sub>trip</sub> = 13 A
-- I<sub>max</sub> = 260 A @ 300 µs
-
-$$
-\frac{dI}{dt} = \frac{V_{DC}}{L} = 22 \tfrac{A}{µs}
-$$
-
-$$
-t_{pd, max} = \frac{I_{max} - I_{trip}}{dI/dt} = \frac{240 A}{22 A/µs} = 10 µs
-$$
-
-> **Note:**  
-> This calculation assumes constant inductance (**L**).  
-> However, **L decreases with saturation (~7 A)**, making the OCP potentially **useless or too slow**.
-
-> **Reference:**  
-> Short Circuit Withstand Times for various EPC devices were evaluated [here](https://epc-co.com/epc/portals/0/epc/documents/product-training/Reliability%20Report%20Phase%2011.pdf). All measured withstand times were **> 5µs**.
-
----
-
-## Theoretical Delay Breakdown
-
-| Component | Bandwidth / Spec | Delay (t<sub>pd</sub>) |
-|------------|------------------|------------|
-| Current Sensor | 1 MHz | 0.8 µs (5τ) |
-| Differential Amplifier | GBW = 1 MHz | 0.8 µs |
-| Non-Inverting Amplifier | BW = 10 MHz | 0.08 µs |
-| Comparator | With deglitch capacitor | 1 µs |
-| D-FF | CLK → Q | 7 ns |
-| 2× OR-Gate | — | 12 ns |
-| Programmable Gate | — | 6 ns |
-| Gate Driver | — | 45 ns |
-
-**→ Total theoretical delay:**
-
-
-t<sub>pd,tot</sub> ≈ 1.75 µs
-
-
----
-
-## Measurement Procedure
-
-### Without Exact Threshold Measurement
-Measure **propagation delay** from **after the comparator** to **gate-low**,  
+### Measurement Procedure
+Without an exact OCP Threshold, we measure the **propagation delay** from **after the comparator** to **gate-low**,  
 then **add theoretical delay**. The Tests are performed **after removing the deglitch capacitor**.
 
----
-
-## Measurement Results
+### Measurement Results
 
 - **Measured propagation delay (after comparator → gate-off):** 70 ns  
 - **Expected total delay:** ≈ 2 µs
@@ -98,7 +86,7 @@ then **add theoretical delay**. The Tests are performed **after removing the deg
 
 ---
 
-## Precharge Tracking
+# Precharge Tracking
 
 ### Setup
 
@@ -135,18 +123,8 @@ Same setup as used for **Precharge Tracking**.
 
 ### Results
 
-- After a few seconds, the **synchronous rectifier** of the buck converter **failed permanently**.  
-- Failure results in a **short circuit between the switching node and GND**.
+After a few seconds of Precharging, the Bucks Schottky rectifier fails, leading to a **short circuit between the switching node and GND**. The failure is permanent. This failure is likely caused by a decrease in inductance of the Buck coil due to thermal effects and the low saturation current leading to larger current spikes. Those repeating current spikes then destroy the Schottky rectifier. This issue can be solved by increasing the coils physical size reducing thermal effects. Increasing Saturation current is also a good idea to reduce current spikes.
 
-### Possible Cause
-
-- **Inductance decrease** due to:  
-  - **Thermal effects**, and/or  
-  - **Current saturation**
-
-### Solutions
-
-- Use a **larger inductor** to mitigate both thermal and saturation issues.
 
 ---
 
