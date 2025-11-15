@@ -7,3 +7,33 @@ Since the OCP in Revision 1 was most likely too slow, we aimed to improve the re
 
 # Testing
 
+## Precharge Tracking
+
+### Setup
+
+- Input: **5 V** DC power supply  
+- Output: **1Ω Resistor**  
+- Reference step: **3 A**  
+- Controller gains:  
+  - K<sub>P</sub> = 0.01
+  - K<sub>I</sub> = 5
+
+<img width="1333" height="600" alt="image" src="https://github.com/user-attachments/assets/b9cdc3f6-686d-495b-b6ae-295ed2638498" />
+
+### Observations
+
+- Controller **tracks the reference**.
+- Even with more aggressive gains, **no overshoot** can be seen  
+- Increasing gains could **damage the device**, since OCP functionality is **not yet verified**.  
+- **No Steady-State Error**.
+
+### Notes
+
+- Measuring the current with a current probe, the error is **<100mA**. 
+
+
+## Current Sensing (CS)
+
+<img width="1333" height="1099" alt="image" src="https://github.com/user-attachments/assets/79f41013-6c80-4784-9c86-ea2c08c51ba7" />
+
+
