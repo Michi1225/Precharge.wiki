@@ -58,6 +58,15 @@ The maximum delay between the over current condition occurring and the Transisto
 
 With this, the theoretic propagation delay should be t<sub>pd, max</sub> < 3µs.
 
+## Bypass
+
+## Digital I/O
+
+## Current Monitor Output
+The module outputs the measured current as an analog output with a gain of $G = 82.5\tfrac{mV}{A}$.
+
+***
+
 # OCP Evaluation
 
 ## OC Threshold
