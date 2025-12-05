@@ -36,4 +36,8 @@ Since the OCP in Revision 1 was most likely too slow, we aimed to improve the re
 
 <img width="1333" height="1099" alt="image" src="https://github.com/user-attachments/assets/79f41013-6c80-4784-9c86-ea2c08c51ba7" />
 
+## Inrush Current
+
+As it turns out, having a Schottky Diode as synchronous rectifier, leads to higher inrush current when running the standard PI controller. This is due to the minimum on time for the Gatedriver being 24ns. At this operating point, the current would rise to about 15A (simulated) and then drop down again after a few milliseconds. Having a Diode with a larger forward voltage makes this peak smaller but does not completely get rid of it. However, with the diode in the initial design, the measured peak current does not exceed 2A.
+
 
