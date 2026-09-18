@@ -45,6 +45,9 @@ Setting this register to `0x5D` to reset any present faults. A fault clear comma
 |`0x11 - 0x14` | PC_WD_TIMEOUT | `uint32_t` | μs | The timeout, after which precharge operation fails with a WD error|
 |`0x15 - 0x18` | PC_OUTPUT_VOLTAGE | `float` | V | Measured Output Voltage: Not used in Revision 2.0|
 |`0x19` | PC_TEMP | `uint8_t` | °C | Module Temperature: Not used in Revision 2.0|
+|`0x20 - 0x23` | PC_OC_THR_PC | `float` | A | Hardware overcurrent setpoint in precharge mode|
+|`0x24 - 0x27` | PC_OC_THR_BP | `float` | A | Hardware overcurrent setpoint in bypass mode|
+
 
 
  
